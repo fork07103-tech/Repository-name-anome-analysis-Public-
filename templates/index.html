@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>链上地址分析</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #dbe3ee;
+            --accent: #0f766e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(180deg, #eef6ff 0%, var(--bg) 100%);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 32px 16px 48px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        p {
+            margin: 0 0 20px;
+            color: var(--muted);
+        }
+
+        .status {
+            margin-bottom: 16px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        td.addresses {
+            word-break: break-all;
+        }
+
+        .empty {
+            color: #b91c1c;
+        }
+
+        @media (max-width: 720px) {
+            .card {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            th,
+            td {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <h1>地址集群分析结果</h1>
+            <p>页面会从 <code>clusters.xlsx</code> 读取结果并展示。</p>
+            <div id="status" class="status">正在加载数据...</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>大小</th>
+                        <th>地址</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const statusNode = document.getElementById("status");
+        const tableBody = document.getElementById("table-body");
+
+        function addCell(row, value, className = "") {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            if (className) {
+                cell.className = className;
+            }
+            row.appendChild(cell);
+        }
+
+        fetch("/clusters")
+            .then(async (res) => {
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || "加载失败");
+                }
+                return data;
+            })
+            .then((data) => {
+                if (!Array.isArray(data) || data.length === 0) {
+                    statusNode.textContent = "当前没有可展示的数据，请先生成 clusters.xlsx。";
+                    statusNode.classList.add("empty");
+                    return;
+                }
+
+                statusNode.textContent = `已加载 ${data.length} 个集群`;
+
+                data.forEach((item) => {
+                    const row = document.createElement("tr");
+                    addCell(row, item.group_id ?? "");
+                    addCell(row, item.size ?? "");
+                    addCell(row, item.addresses ?? "", "addresses");
+                    tableBody.appendChild(row);
+                });
+            })
+            .catch((error) => {
+                statusNode.textContent = `没有读到结果文件：${error.message}`;
+                statusNode.classList.add("empty");
+            });
+    </script>
+</body>
+</html>

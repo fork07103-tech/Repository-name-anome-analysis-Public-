@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+.env
+.env.*
+!.env.example
+.coverage
+*.log
+.idea/
+.vscode/
+clusters.xlsx
