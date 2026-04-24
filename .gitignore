@@ -10,4 +10,4 @@ venv/
 *.log
 .idea/
 .vscode/
-clusters.xlsx
+outputs/

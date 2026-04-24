@@ -3,16 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>链上地址分析</title>
+    <title>网格交易特征分析</title>
     <style>
         :root {
             color-scheme: light;
-            --bg: #f5f7fb;
-            --card: #ffffff;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --border: #dbe3ee;
+            --bg: #f3f6fb;
+            --card: rgba(255, 255, 255, 0.92);
+            --card-strong: #ffffff;
+            --text: #172033;
+            --muted: #5f6b7c;
+            --border: #d8e2ef;
             --accent: #0f766e;
+            --accent-soft: #d8f3ef;
+            --warn: #b45309;
+            --warn-soft: #fff2df;
+            --danger: #b91c1c;
+            --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -22,38 +28,142 @@
         body {
             margin: 0;
             font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-            background: linear-gradient(180deg, #eef6ff 0%, var(--bg) 100%);
             color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.10), transparent 28%),
+                radial-gradient(circle at top right, rgba(59, 130, 246, 0.10), transparent 24%),
+                linear-gradient(180deg, #eff6ff 0%, var(--bg) 100%);
         }
 
         .wrap {
-            max-width: 1080px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 32px 16px 48px;
+            padding: 28px 16px 48px;
         }
 
+        .hero,
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero {
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        h1,
+        h2 {
+            margin: 0;
         }
 
         h1 {
-            margin: 0 0 8px;
-            font-size: 30px;
+            font-size: 34px;
+            line-height: 1.1;
+            margin-bottom: 10px;
         }
 
-        p {
-            margin: 0 0 20px;
+        h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .hero p,
+        .section-intro,
+        .meta {
+            margin: 0;
             color: var(--muted);
+            line-height: 1.6;
         }
 
         .status {
-            margin-bottom: 16px;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--accent-soft);
             color: var(--accent);
             font-weight: 600;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .metric {
+            background: var(--card-strong);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .layout {
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            padding: 22px;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        .pill strong {
+            color: var(--accent);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 16px;
         }
 
         table {
@@ -64,75 +174,261 @@
 
         th,
         td {
-            border: 1px solid var(--border);
-            padding: 12px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
             text-align: left;
             vertical-align: top;
+            font-size: 14px;
         }
 
         th {
             background: #f8fafc;
+            color: #334155;
+            white-space: nowrap;
         }
 
-        td.addresses {
-            word-break: break-all;
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td {
+            word-break: break-word;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 12px;
         }
 
         .empty {
-            color: #b91c1c;
+            padding: 16px;
+            border-radius: 14px;
+            background: var(--warn-soft);
+            color: var(--warn);
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 980px) {
+            .metrics,
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 720px) {
-            .card {
+            .hero,
+            .card,
+            .metric {
                 padding: 18px;
             }
 
             h1 {
-                font-size: 24px;
+                font-size: 28px;
+            }
+
+            h2 {
+                font-size: 20px;
             }
 
             th,
             td {
-                font-size: 14px;
-                padding: 10px;
+                padding: 10px 12px;
+                font-size: 13px;
             }
         }
     </style>
 </head>
 <body>
     <div class="wrap">
-        <div class="card">
-            <h1>地址集群分析结果</h1>
-            <p>页面会从 <code>clusters.xlsx</code> 读取结果并展示。</p>
-            <div id="status" class="status">正在加载数据...</div>
+        <section class="hero">
+            <h1>网格交易特征分析</h1>
+            <p>页面会直接读取 <code>clusters.xlsx</code>，识别交易方向相反、数量差在 20% 以内的回转行为，并聚焦具备网格交易特征的多个地址。</p>
+            <div id="status" class="status">正在计算分析结果...</div>
+            <div id="meta-pills" class="pill-row"></div>
+        </section>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>大小</th>
-                        <th>地址</th>
-                    </tr>
-                </thead>
-                <tbody id="table-body"></tbody>
-            </table>
+        <section id="metrics" class="metrics"></section>
+
+        <div class="layout">
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>核心候选地址</h2>
+                        <p class="section-intro">这些地址在整日交易中，出现了大量方向相反、数量高度接近的配对成交，重复性足以支撑网格特征判断。</p>
+                    </div>
+                </div>
+                <div id="core-empty" class="empty" hidden>当前没有满足阈值的核心候选地址。</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="core-head"></thead>
+                        <tbody id="core-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="section-grid">
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>多地址路由聚类</h2>
+                            <p class="section-intro">如果多个候选地址共用同一路由合约与事件发送方，说明它们可能属于同一套模板化执行路径。</p>
+                        </div>
+                    </div>
+                    <div id="route-empty" class="empty" hidden>当前没有可展示的多地址路由聚类。</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead id="route-head"></thead>
+                            <tbody id="route-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <h2>观察名单</h2>
+                            <p class="section-intro">这些地址满足较宽松的重复性阈值，可以作为继续跟踪的二级候选。</p>
+                        </div>
+                    </div>
+                    <div id="watch-empty" class="empty" hidden>当前没有观察名单地址。</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead id="watch-head"></thead>
+                            <tbody id="watch-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <h2>证据样例</h2>
+                        <p class="section-intro">下面展示核心候选地址的部分匹配样例。每一行代表一组买卖回转，便于你逐笔核验数量差、时间差和价格差。</p>
+                    </div>
+                </div>
+                <div id="example-empty" class="empty" hidden>当前没有可展示的证据样例。</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="example-head"></thead>
+                        <tbody id="example-body"></tbody>
+                    </table>
+                </div>
+            </section>
         </div>
     </div>
 
     <script>
         const statusNode = document.getElementById("status");
-        const tableBody = document.getElementById("table-body");
+        const metricsNode = document.getElementById("metrics");
+        const metaPillsNode = document.getElementById("meta-pills");
 
-        function addCell(row, value, className = "") {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            if (className) {
-                cell.className = className;
+        function formatValue(key, value) {
+            if (value === null || value === undefined || value === "") {
+                return "-";
             }
-            row.appendChild(cell);
+
+            if (typeof value === "number") {
+                if (key.includes("ratio") || key.includes("pct")) {
+                    return `${(value * 100).toFixed(2)}%`;
+                }
+                if (Math.abs(value) >= 1000) {
+                    return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+                }
+                return value.toLocaleString(undefined, { maximumFractionDigits: 4 });
+            }
+
+            return String(value);
         }
 
-        fetch("/clusters")
+        function createCell(tag, key, value) {
+            const cell = document.createElement(tag);
+            const text = formatValue(key, value);
+            cell.textContent = text;
+
+            if (typeof value === "string" && value.startsWith("0x")) {
+                cell.classList.add("mono");
+            }
+            if (typeof value === "string" && value.includes("0x") && value.length > 40) {
+                cell.classList.add("mono");
+            }
+
+            return cell;
+        }
+
+        function renderMetrics(meta) {
+            const metrics = [
+                { label: "总交易数", value: meta.total_trades },
+                { label: "核心候选地址", value: meta.core_candidate_count },
+                { label: "观察名单地址", value: meta.watch_candidate_count },
+                { label: "多地址路由簇", value: meta.route_cluster_count },
+            ];
+
+            metricsNode.innerHTML = "";
+            metrics.forEach((item) => {
+                const card = document.createElement("div");
+                card.className = "metric";
+                card.innerHTML = `
+                    <div class="metric-label">${item.label}</div>
+                    <div class="metric-value">${formatValue("metric", item.value)}</div>
+                `;
+                metricsNode.appendChild(card);
+            });
+        }
+
+        function renderMeta(meta) {
+            const pills = [
+                `时间范围: <strong>${meta.time_min}</strong> 至 <strong>${meta.time_max}</strong>`,
+                `数量容差: <strong>${(meta.qty_tolerance * 100).toFixed(0)}%</strong>`,
+                `核心阈值: <strong>${meta.core_min_matched_pairs}</strong> 组配对 + <strong>${(meta.core_min_match_trade_ratio * 100).toFixed(0)}%</strong> 覆盖`,
+                `证据样例: <strong>${meta.evidence_rows}</strong> 行`,
+            ];
+
+            metaPillsNode.innerHTML = "";
+            pills.forEach((html) => {
+                const pill = document.createElement("div");
+                pill.className = "pill";
+                pill.innerHTML = html;
+                metaPillsNode.appendChild(pill);
+            });
+        }
+
+        function renderTable({ headId, bodyId, emptyId, rows, columns }) {
+            const head = document.getElementById(headId);
+            const body = document.getElementById(bodyId);
+            const empty = document.getElementById(emptyId);
+
+            head.innerHTML = "";
+            body.innerHTML = "";
+
+            if (!Array.isArray(rows) || rows.length === 0) {
+                empty.hidden = false;
+                return;
+            }
+
+            empty.hidden = true;
+
+            const headerRow = document.createElement("tr");
+            columns.forEach((column) => {
+                headerRow.appendChild(createCell("th", column.key, column.label));
+            });
+            head.appendChild(headerRow);
+
+            rows.forEach((row) => {
+                const tr = document.createElement("tr");
+                columns.forEach((column) => {
+                    tr.appendChild(createCell("td", column.key, row[column.key]));
+                });
+                body.appendChild(tr);
+            });
+        }
+
+        fetch("/analysis-results")
             .then(async (res) => {
                 const data = await res.json();
                 if (!res.ok) {
@@ -140,26 +436,79 @@
                 }
                 return data;
             })
-            .then((data) => {
-                if (!Array.isArray(data) || data.length === 0) {
-                    statusNode.textContent = "当前没有可展示的数据，请先生成 clusters.xlsx。";
-                    statusNode.classList.add("empty");
-                    return;
-                }
+            .then((payload) => {
+                const { meta, core_candidates, watch_candidates, route_clusters, match_examples } = payload;
 
-                statusNode.textContent = `已加载 ${data.length} 个集群`;
+                statusNode.textContent = `分析完成：识别出 ${meta.core_candidate_count} 个核心候选地址，${meta.route_cluster_count} 个路由聚类。`;
+                renderMetrics(meta);
+                renderMeta(meta);
 
-                data.forEach((item) => {
-                    const row = document.createElement("tr");
-                    addCell(row, item.group_id ?? "");
-                    addCell(row, item.size ?? "");
-                    addCell(row, item.addresses ?? "", "addresses");
-                    tableBody.appendChild(row);
+                renderTable({
+                    headId: "core-head",
+                    bodyId: "core-body",
+                    emptyId: "core-empty",
+                    rows: core_candidates,
+                    columns: [
+                        { key: "address", label: "地址" },
+                        { key: "matched_pairs", label: "匹配组数" },
+                        { key: "match_trade_ratio", label: "交易覆盖率" },
+                        { key: "median_qty_diff_pct", label: "中位数量差" },
+                        { key: "median_time_gap_min", label: "中位时间差(分钟)" },
+                        { key: "positive_edge_ratio", label: "正价差占比" },
+                        { key: "top_tx_to_contract", label: "主路由合约" },
+                    ],
+                });
+
+                renderTable({
+                    headId: "route-head",
+                    bodyId: "route-body",
+                    emptyId: "route-empty",
+                    rows: route_clusters,
+                    columns: [
+                        { key: "top_tx_to_contract", label: "路由合约" },
+                        { key: "top_event_sender", label: "事件发送方" },
+                        { key: "address_count", label: "地址数" },
+                        { key: "total_matched_pairs", label: "总匹配组数" },
+                        { key: "avg_match_trade_ratio", label: "平均覆盖率" },
+                        { key: "addresses", label: "地址列表" },
+                    ],
+                });
+
+                renderTable({
+                    headId: "watch-head",
+                    bodyId: "watch-body",
+                    emptyId: "watch-empty",
+                    rows: watch_candidates,
+                    columns: [
+                        { key: "address", label: "地址" },
+                        { key: "matched_pairs", label: "匹配组数" },
+                        { key: "match_trade_ratio", label: "交易覆盖率" },
+                        { key: "median_qty_diff_pct", label: "中位数量差" },
+                        { key: "median_time_gap_min", label: "中位时间差(分钟)" },
+                    ],
+                });
+
+                renderTable({
+                    headId: "example-head",
+                    bodyId: "example-body",
+                    emptyId: "example-empty",
+                    rows: match_examples,
+                    columns: [
+                        { key: "address", label: "地址" },
+                        { key: "cycle_type", label: "回转类型" },
+                        { key: "buy_time", label: "买入时间" },
+                        { key: "sell_time", label: "卖出时间" },
+                        { key: "buy_qty", label: "买入数量" },
+                        { key: "sell_qty", label: "卖出数量" },
+                        { key: "qty_diff_pct", label: "数量差" },
+                        { key: "edge_pct", label: "价差" },
+                        { key: "time_gap_min", label: "时间差(分钟)" },
+                    ],
                 });
             })
             .catch((error) => {
-                statusNode.textContent = `没有读到结果文件：${error.message}`;
-                statusNode.classList.add("empty");
+                statusNode.textContent = `分析结果加载失败：${error.message}`;
+                statusNode.classList.add("error");
             });
     </script>
 </body>
