@@ -6,7 +6,7 @@ from flask import Flask, jsonify, render_template
 
 
 BASE_DIR = Path(__file__).resolve().parent
-CLUSTERS_FILE = BASE_DIR / "clusters.xlsx"
+CLUSTERS_FILE = Path(os.environ.get("CLUSTERS_FILE", BASE_DIR / "clusters.xlsx"))
 
 app = Flask(__name__)
 

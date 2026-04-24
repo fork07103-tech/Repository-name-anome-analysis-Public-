@@ -1,11 +1,12 @@
 from pathlib import Path
+import os
 
 import networkx as nx
 import pandas as pd
 
 
 BASE_DIR = Path(__file__).resolve().parent
-OUTPUT_FILE = BASE_DIR / "clusters.xlsx"
+OUTPUT_FILE = Path(os.environ.get("CLUSTERS_FILE", BASE_DIR / "clusters.xlsx"))
 
 
 def build_demo_clusters():
@@ -38,5 +39,6 @@ def build_demo_clusters():
 
 if __name__ == "__main__":
     df = build_demo_clusters()
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     df.to_excel(OUTPUT_FILE, index=False)
     print(f"Generated {OUTPUT_FILE}")

@@ -62,6 +62,12 @@ gunicorn app:app --bind 0.0.0.0:$PORT
 3. 等待构建完成
 4. 在 `Settings -> Networking` 里点击 `Generate Domain`
 
+如果你希望在 Railway 上使用持久化结果文件，可以：
+
+1. 给服务挂载一个 Volume，比如挂到 `/data`
+2. 在服务变量里添加 `CLUSTERS_FILE=/data/clusters.xlsx`
+3. 之后让分析脚本或其他任务把结果写入这个路径
+
 ## GitHub 推送
 
 如果这是一个新的 GitHub 仓库，可以在本地执行：
